@@ -30,7 +30,7 @@ const isEvm = caipAddress?.startsWith("eip155");
       {isConnected && address && (
         <div className="mt-6 p-5 border border-amber-200 rounded-xl bg-white shadow-sm text-center max-w-md w-full">
           <p className="text-sm text-gray-600 break-all mb-2">
-            <span className="font-semibold text-gray-800">Address:</span> {address}
+        
           </p>
         </div>
       )}
