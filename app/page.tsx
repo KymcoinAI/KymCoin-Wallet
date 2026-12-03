@@ -16,18 +16,7 @@ const isEvm = caipAddress?.startsWith("eip155");
     query: { enabled: Boolean(isConnected && isEvm) } 
   });
 
-  let displayBalance = "No balance data";
-
-  if (!isEvm && isConnected) {
-    displayBalance = "Bitcoin Connected (Fetch via BTC API)";
-  } else if (isLoading) {
-    displayBalance = "Loading...";
-  } else if (isError) {
-    displayBalance = "Error loading balance";
-  } else if (balance) {
-    displayBalance = `${formatUnits(balance.value, balance.decimals)} ${balance.symbol ?? ""}`;
-  }
-
+ 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50">
 
@@ -43,7 +32,6 @@ const isEvm = caipAddress?.startsWith("eip155");
           <p className="text-sm text-gray-600 break-all mb-2">
             <span className="font-semibold text-gray-800">Address:</span> {address}
           </p>
-          <p className="text-lg font-bold text-amber-700">Balance: {displayBalance}</p>
         </div>
       )}
     </div>
