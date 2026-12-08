@@ -30,17 +30,12 @@ export default function Home() {
         <div className="mt-6 w-full max-w-md space-y-6">
           <div className="p-5 border border-amber-200 rounded-xl bg-white shadow-sm text-center">
             <p className="text-sm text-gray-600 break-all mb-2">
-              {isLoading
-                  ? "Loading balance..."
-                  : isError
-                    ? "Error loading balance"
-                    : `${balance?.value !== undefined ? formatUnits(balance.value, balance.decimals) : "0"} ${balance?.symbol ?? ""}`}
-             
+               <SetupRobot />
             </p>
           </div>
 
-          <SetupRobot />
-        </div>
+        
+      </div>
       )}
     </div>
   );
