@@ -12,7 +12,6 @@ export default function SetupRobot() {
   });
 
   const [tradeAmount, setTradeAmount] = useState<string>("");
-  const [targetProfit, setTargetProfit] = useState<string>("8%");
   const [isRunning, setIsRunning] = useState<boolean>(false);
 
   // Format the balance safely using viem's formatUnits
@@ -29,7 +28,7 @@ export default function SetupRobot() {
   };
 
   return (
-    <div className="space-y-4 rounded-xl border p-4 bg-white shadow-md">
+    <div className="space-y-4 p-4 border border-gray-200 rounded-xl bg-white shadow-sm">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">Wallet Balance</span>
         <span className="text-sm font-semibold">
@@ -56,10 +55,9 @@ export default function SetupRobot() {
         <label className="block text-sm font-medium mb-1">Target Profit</label>
         <input
           type="text"
-          value={targetProfit}
-          onChange={(e) => setTargetProfit(e.target.value)}
-          placeholder="e.g. 8%"
-          className="w-full rounded-lg border px-3 py-2 text-black"
+          value="8%"
+          readOnly
+          className="w-full rounded-lg border bg-gray-100 px-3 py-2 text-black cursor-not-allowed"
         />
       </div>
 
@@ -67,9 +65,13 @@ export default function SetupRobot() {
         type="button"
         onClick={handleStartEngine}
         disabled={!isConnected || !tradeAmount}
-        className="w-full rounded-lg bg-green-600 px-4 py-2 text-white font-bold disabled:opacity-50 transition-colors"
+        className={`w-full rounded-lg py-2 font-semibold text-white transition-colors ${
+          isRunning
+            ? "bg-orange-500 hover:bg-orange-600"
+            : "bg-green-600 hover:bg-green-700"
+        }`}
       >
-        {isRunning ? "Stop Engine" : "Start Engine"}
+        {isRunning ? "Engine Starting..." : "Start Engine"}
       </button>
     </div>
   );
