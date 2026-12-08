@@ -1,21 +1,15 @@
 "use client";
 
 import { AppKitButton, AppKitNetworkButton, useAppKitAccount } from "@reown/appkit/react";
-import { useAccount, useBalance } from "wagmi";
 import { formatUnits } from "viem";
 import SetupRobot from "./components/setuprobot";
 
 export default function Home() {
   const { address, isConnected, caipAddress } = useAppKitAccount();
 
-  const { address: evmAddress, chainId: evmChainId, isConnected: isEvmConnected } = useAccount();
-  const isEvm = caipAddress?.startsWith("eip155:");
 
-  const { data: balance, isLoading, isError } = useBalance({
-    address: evmAddress,
-    chainId: evmChainId,
-    query: { enabled: Boolean(isEvmConnected && isEvm) },
-  });
+ 
+
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4">
