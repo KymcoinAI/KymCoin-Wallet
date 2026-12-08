@@ -61,18 +61,20 @@ export default function SetupRobot() {
         />
       </div>
 
-      <button
-        type="button"
-        onClick={handleStartEngine}
-        disabled={!isConnected || !tradeAmount}
-        className={`w-full rounded-lg py-2 font-semibold text-white transition-colors ${
-          isRunning
-            ? "bg-orange-500 hover:bg-orange-600"
-            : "bg-green-600 hover:bg-green-700"
-        }`}
-      >
-        {isRunning ? "Engine Starting..." : "Start Engine"}
-      </button>
+{isRunning ? (
+        <p className="w-full py-2 text-center text-lg font-bold text-orange-600">
+          Engine Starting...
+        </p>
+      ) : (
+        <button
+          type="button"
+          onClick={handleStartEngine}
+          disabled={!isConnected || !tradeAmount}
+          className="w-full rounded-lg bg-green-600 py-2 font-semibold text-white transition-colors hover:bg-green-700 disabled:opacity-50"
+        >
+          Start Engine
+        </button>
+      )}
     </div>
   );
 }
