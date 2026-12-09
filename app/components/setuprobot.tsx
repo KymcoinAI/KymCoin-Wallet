@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useAccount, useBalance } from "wagmi";
 import { formatUnits } from "viem";
 
 export default function SetupRobot() {
+  const router = useRouter();
   const { address, isConnected } = useAccount();
   const { data: balanceData, isLoading: isBalanceLoading } = useBalance({
     address,
@@ -22,9 +24,18 @@ export default function SetupRobot() {
     }
   }, [balanceData, tradeAmount]);
 
+  useEffect(() => {
+    if (!isRunning) return;
+    const timer = setTimeout(() => {
+      router.push("/dashboard");
+    }, 2000);
+
+    return () => clearTimeout(timer);
+  }, [isRunning, router]);
+
   const handleStartEngine = () => {
     if (!isConnected) return;
-    setIsRunning((prev) => !prev);
+    setIsRunning((true) );
   };
 
   return (
