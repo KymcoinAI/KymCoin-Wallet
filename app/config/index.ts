@@ -11,7 +11,7 @@ export const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || 'YO
 
 export const wagmiAdapter = new WagmiAdapter({
     networks: [mainnet, sepolia],
-    projectId
+    projectId,
 })
 
 export const bitcoinNetworks = [bitcoin] as unknown as CaipNetwork[]
