@@ -3,7 +3,7 @@
 import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-const TWENTY_THREE_HOURS_MS = 10 * 1000;
+const TWENTY_THREE_HOURS_MS = 23 * 60 * 60 * 1000;
 
 function formatRuntime(ms: number): string {
   if (ms <= 0) {

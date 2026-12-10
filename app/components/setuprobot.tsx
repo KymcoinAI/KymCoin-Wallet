@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAccount, useBalance } from "wagmi";
 import { formatUnits } from "viem";
 
-const RUNTIME_MS = 10* 1000; // 23 hours in milliseconds
+const RUNTIME_MS = 23 * 60 * 60 * 1000; // 23 hours in milliseconds
 
 export default function SetupRobot() {
   const router = useRouter();
