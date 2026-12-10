@@ -1,25 +1,114 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
- function DashboardContent () {
+const TWENTY_THREE_HOURS_MS = 10 * 1000;
+
+function formatRuntime(ms: number): string {
+  if (ms <= 0) {
+    return "0h left";
+  }
+
+  const totalSeconds = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  if (hours === 0 && minutes === 0) {
+    return `${seconds}s left`;
+  }
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${hours}h ${pad(minutes)}m ${pad(seconds)}s left`;
+}
+
+function DashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
- const rawAmount = searchParams.get("amount")?.trim() ?? "";
- const symbol = searchParams.get("symbol")?.trim() || "ETH";
- const parsedAmount = Number(rawAmount);
- const hasValidAmount = rawAmount !== "" && !Number.isNaN(parsedAmount);
+  const rawAmount = searchParams.get("amount")?.trim() ?? "";
+  const symbol = searchParams.get("symbol")?.trim() || "ETH";
+  const parsedAmount = Number(rawAmount);
+  const hasValidAmount = rawAmount !== "" && !Number.isNaN(parsedAmount);
 
- const formattedTradeAmount = hasValidAmount
- ? `${rawAmount} ${symbol}`
- : `0.00000000 ${symbol}`;
+  const formattedTradeAmount = hasValidAmount
+    ? `${rawAmount} ${symbol}`
+    : `0.00000000 ${symbol}`;
 
- const targetProfitValue = hasValidAmount ? (parsedAmount * 0.08) : 0.00000000;
- const formattedTargetProfit = hasValidAmount
-  ? `${targetProfitValue.toFixed(18).replace(/\.?0+$/, "")} ${symbol}`
-  : `0.00000000 ${symbol}`;
+  const targetProfitValue = hasValidAmount ? parsedAmount * 0.08 : 0;
+  const formattedTargetProfit = hasValidAmount
+    ? `${targetProfitValue.toFixed(18).replace(/\.?0+$/, "")} ${symbol}`
+    : `0.00000000 ${symbol}`;
+
+  const endsAt = useMemo(() => {
+    const paramEndsAt = Number(searchParams.get("endsAt"));
+    if (!Number.isNaN(paramEndsAt) && paramEndsAt > 0) {
+      return paramEndsAt;
+    }
+
+    if (typeof window !== "undefined") {
+      const storedEndsAt = Number(
+        window.sessionStorage.getItem("kymcoin_engine_ends_at")
+      );
+      if (!Number.isNaN(storedEndsAt) && storedEndsAt > 0) {
+        return storedEndsAt;
+      }
+
+      const fallbackEndsAt = Date.now() + TWENTY_THREE_HOURS_MS;
+      window.sessionStorage.setItem(
+        "kymcoin_engine_ends_at",
+        String(fallbackEndsAt)
+      );
+      return fallbackEndsAt;
+    }
+
+    return Date.now() + TWENTY_THREE_HOURS_MS;
+  }, [searchParams]);
+
+  const [remainingMs, setRemainingMs] = useState<number>(() =>
+    Math.max(0, endsAt - Date.now())
+  );
+  const [isEngineStopped, setIsEngineStopped] = useState<boolean>(false);
+
+  const stopEngine = useCallback(() => {
+    setIsEngineStopped(true);
+    setRemainingMs(0);
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem("kymcoin_engine_ends_at");
+    }
+    router.push("/");
+  }, [router]);
+
+  useEffect(() => {
+    if (isEngineStopped) return;
+
+    const updateTick = () => {
+      const nextRemaining = Math.max(0, endsAt - Date.now());
+      setRemainingMs(nextRemaining);
+
+      if (nextRemaining <= 0) {
+        setIsEngineStopped(true);
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("kymcoin_engine_ends_at");
+        }
+      }
+    };
+
+    updateTick();
+    const interval = setInterval(updateTick, 1000);
+    return () => clearInterval(interval);
+  }, [endsAt, isEngineStopped]);
+
+  useEffect(() => {
+    if (!isEngineStopped || remainingMs > 0) return;
+    const exitTimer = setTimeout(() => {
+      router.push("/");
+    }, 1500);
+    return () => clearTimeout(exitTimer);
+  }, [isEngineStopped, remainingMs, router]);
+
+  const isActive = !isEngineStopped && remainingMs > 0;
 
   return (
     <main className="min-h-screen bg-neutral-100 p-4 sm:p-8 text-neutral-900">
@@ -34,7 +123,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
           <button
             type="button"
-            onClick={() => router.push("/")}
+            onClick={stopEngine}
             className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700"
           >
             Stop Engine
@@ -53,8 +142,6 @@ import { useRouter, useSearchParams } from "next/navigation";
                 <span className="text-2xl sm:text-3xl font-extrabold text-emerald-600">
                   +$9,643.45
                 </span>
-                
-                
               </div>
               <p className="mt-1 text-sm font-medium text-neutral-700">
                 Total Profit
@@ -66,7 +153,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 
             <div className="sm:text-right">
               <p className="text-sm font-medium text-neutral-700">
-                Robot is trading
+                {isActive ? "Robot is trading" : "Robot stopped"}
               </p>
               <div className="mt-1.5 flex items-center gap-2 sm:justify-end">
                 <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
@@ -88,7 +175,9 @@ import { useRouter, useSearchParams } from "next/navigation";
           {/* Next Trade Countdown */}
           <div className="mt-6">
             <p className="text-xs font-medium text-neutral-600">Next trade in</p>
-            <p className="mt-0.5 text-xl font-bold text-neutral-900">01:08</p>
+            <p className="mt-0.5 text-xl font-bold text-neutral-900">
+              {isActive ? "01:08" : "--:--"}
+            </p>
           </div>
 
           {/* Key Metrics Rows */}
@@ -101,7 +190,7 @@ import { useRouter, useSearchParams } from "next/navigation";
               <span className="font-bold text-neutral-900 text-right">
                 {formattedTradeAmount}
               </span>
-            </div>           
+            </div>
 
             <div className="flex items-center justify-between gap-4">
               <span className="flex items-center gap-2 text-neutral-700">
@@ -120,16 +209,15 @@ import { useRouter, useSearchParams } from "next/navigation";
                 {formattedTargetProfit}
               </span>
             </div>
-          </div>
-          
+           </div>
 
           {/* Footer Status Row */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-medium text-neutral-800">
-              Status: Running
+              Status: {isActive ? "Running" : "Stopped"}
             </span>
             <span className="text-xs font-medium text-neutral-700">
-               Bot runtime: 23h left
+              Bot runtime: {formatRuntime(remainingMs)}
             </span>
           </div>
         </div>
@@ -140,7 +228,11 @@ import { useRouter, useSearchParams } from "next/navigation";
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-sm text-neutral-600">Loading dashboard...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-6 text-sm text-neutral-600">Loading dashboard...</div>
+      }
+    >
       <DashboardContent />
     </Suspense>
   );

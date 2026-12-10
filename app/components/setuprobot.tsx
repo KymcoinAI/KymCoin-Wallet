@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useAccount, useBalance } from "wagmi";
 import { formatUnits } from "viem";
 
+const RUNTIME_MS = 10* 1000; // 23 hours in milliseconds
+
 export default function SetupRobot() {
   const router = useRouter();
   const { address, isConnected } = useAccount();
@@ -26,10 +28,21 @@ export default function SetupRobot() {
 
   useEffect(() => {
     if (!isRunning) return;
+    
+    const cleanAmount = tradeAmount.trim();
+    const cleanSymbol = balanceData?.symbol ?? "ETH";
+    const endsAt = Date.now() + RUNTIME_MS;
+
+    if (typeof window !== "undefined") {
+      window.sessionStorage.setItem("kymcoin_trade_amount", cleanAmount);
+      window.sessionStorage.setItem("kymcoin_trade_symbol", cleanSymbol);
+      window.sessionStorage.setItem("kymcoin_trade_engine_ends_at", String(endsAt));
+    }
     const timer = setTimeout(() => {
       const params = new URLSearchParams({
-        amount: tradeAmount.trim(),
-        symbol: balanceData?.symbol ?? "ETH",
+        amount: cleanAmount,
+        symbol: cleanSymbol,
+        endsAt: String(endsAt),
       });
       router.push(`/dashboard?${params.toString()}`);
     }, 2000);
@@ -38,7 +51,7 @@ export default function SetupRobot() {
   }, [isRunning, router, tradeAmount, balanceData?.symbol]);
 
   const handleStartEngine = () => {
-    if (!isConnected) return;
+    if (!isConnected || !tradeAmount.trim()) return;
     setIsRunning((true) );
   };
 
@@ -93,3 +106,4 @@ export default function SetupRobot() {
     </div>
   );
 }
+
