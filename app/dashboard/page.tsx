@@ -12,7 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
  const parsedAmount = Number(rawAmount);
  const hasValidAmount = rawAmount !== "" && !Number.isNaN(parsedAmount);
 
- const formattedRradeAmount = hasValidAmount
+ const formattedTradeAmount = hasValidAmount
  ? '${rawAmount} ${symbol}'
  : "0.00000000 ${symbol}";
 
@@ -97,7 +97,7 @@ import { useRouter, useSearchParams } from "next/navigation";
                 <span>Trade Amount:</span>
               </span>
               <span className="font-bold text-neutral-900 text-right">
-                {formattedRradeAmount}
+                {formattedTradeAmount}
               </span>
             </div>
 
