@@ -40,6 +40,15 @@ function DashboardContent() {
   const parsedAmount = Number(rawAmount);
   const hasValidAmount = rawAmount !== "" && !Number.isNaN(parsedAmount);
 
+  const activePair = useMemo(() => {
+    const paramPair = searchParams.get("pair")?.trim();
+    if (paramPair) {
+      return paramPair;
+    }
+
+    return "XAU/USD"; 
+  }, [searchParams]);
+
   const formattedTradeAmount = hasValidAmount
     ? `${rawAmount} ${symbol}`
     : `0.00000000 ${symbol}`;
@@ -79,10 +88,12 @@ function DashboardContent() {
   );
   const [isEngineStopped, setIsEngineStopped] = useState<boolean>(false);
   const [nextTradeSeconds, setNextTradeSeconds] = useState<number>(TRADE_CYCLE_SECONDS);
+  const [cyclesCompleted, setCyclesCompleted] = useState<number>(0);
 
   const stopEngine = useCallback(() => {
     setIsEngineStopped(true);
     setRemainingMs(0);
+    setNextTradeSeconds(0);
     if (typeof window !== "undefined") {
       window.sessionStorage.removeItem("kymcoin_engine_ends_at");
     }
@@ -115,8 +126,14 @@ useEffect(() => {
     if (!isActive) return;
 
     const tradeInterval = setInterval(() => {
-      setNextTradeSeconds((prev) => 
-         (prev <= 1) ? TRADE_CYCLE_SECONDS : prev - 1
+      setNextTradeSeconds((prev) => {
+        if (prev <= 1) {
+          setCyclesCompleted((c) => c + 1);
+          return TRADE_CYCLE_SECONDS;
+        }
+        return prev - 1;
+      }
+         
       );
     }, 1000);
 
@@ -177,11 +194,11 @@ useEffect(() => {
                 {isActive ? "Robot is trading" : "Robot stopped"}
               </p>
               <div className="mt-1.5 flex items-center gap-2 sm:justify-end">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
-                  ◆
+                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-[10px] font-bold text-white">
+                  AU
                 </span>
                 <span className="text-lg font-bold tracking-tight text-neutral-900">
-                  ETC/USDT
+                  {activePair}
                 </span>
                 <span className="rounded bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold uppercase text-white">
                   BUY
