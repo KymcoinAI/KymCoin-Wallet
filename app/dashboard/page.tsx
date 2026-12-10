@@ -16,6 +16,11 @@ import { useRouter, useSearchParams } from "next/navigation";
  ? `${rawAmount} ${symbol}`
  : `0.00000000 ${symbol}`;
 
+ const targetProfitValue = hasValidAmount ? (parsedAmount * 0.08) : 0.00000000;
+ const formattedTargetProfit = hasValidAmount
+  ? `${targetProfitValue.toFixed(18).replace(/\.?0+$/, "")} ${symbol}`
+  : `0.00000000 ${symbol}`;
+
   return (
     <main className="min-h-screen bg-neutral-100 p-4 sm:p-8 text-neutral-900">
       <div className="mx-auto max-w-4xl">
@@ -113,7 +118,9 @@ import { useRouter, useSearchParams } from "next/navigation";
                 <span className="text-neutral-700">↗</span>
                 <span>Target Profit:</span>
               </span>
-              <span className="font-bold text-neutral-900">8%</span>
+              <span className="font-bold text-emerald-600 text-right">
+                {formattedTargetProfit}
+              </span>
             </div>
 
             <div className="flex items-center justify-between gap-4">
