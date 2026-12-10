@@ -142,3 +142,11 @@ import { useRouter, useSearchParams } from "next/navigation";
     </main>
   );
 }
+
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm text-neutral-600">Loading dashboard...</div>}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
