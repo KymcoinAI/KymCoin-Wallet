@@ -1,9 +1,20 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
-export default function DashboardPage() {
+ function DashboardContent () {
   const router = useRouter();
+  const searchParams = useSearchParams();
+
+ const rawAmount = searchParams.get("amount")?.trim() ?? "";
+ const symbol = searchParams.get("symbol")?.trim() || "ETH";
+ const parsedAmount = Number(rawAmount);
+ const hasValidAmount = rawAmount !== "" && !Number.isNaN(parsedAmount);
+
+ const formattedRradeAmount = hasValidAmount
+ ? '${rawAmount} ${symbol}'
+ : "0.00000000 ${symbol}";
 
   return (
     <main className="min-h-screen bg-neutral-100 p-4 sm:p-8 text-neutral-900">
@@ -40,9 +51,8 @@ export default function DashboardPage() {
                 <span className="text-2xl sm:text-3xl font-extrabold text-emerald-600">
                   +$9,643.45
                 </span>
-                <span className="inline-flex items-center gap-1 rounded bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white">
-                  Live Chart ↗
-                </span>
+                
+                
               </div>
               <p className="mt-1 text-sm font-medium text-neutral-700">
                 Total Profit
@@ -87,17 +97,11 @@ export default function DashboardPage() {
                 <span>Trade Amount:</span>
               </span>
               <span className="font-bold text-neutral-900 text-right">
-                $111,810.00 (0.00003906 ETH)
+                {formattedRradeAmount}
               </span>
             </div>
 
-            <div className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2 text-neutral-700">
-                <span className="text-neutral-500">👤</span>
-                <span>Account:</span>
-              </span>
-              <span className="font-bold text-neutral-900">Live account</span>
-            </div>
+           
 
             <div className="flex items-center justify-between gap-4">
               <span className="flex items-center gap-2 text-neutral-700">
@@ -127,7 +131,7 @@ export default function DashboardPage() {
           {/* Footer Status Row */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
             <span className="font-medium text-neutral-800">
-              Status: Scanning Pairs...
+              Status: Running
             </span>
             <span className="text-xs font-medium text-neutral-700">
               ⏱ Bot runtime: 23h left

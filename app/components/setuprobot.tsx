@@ -27,11 +27,15 @@ export default function SetupRobot() {
   useEffect(() => {
     if (!isRunning) return;
     const timer = setTimeout(() => {
-      router.push("/dashboard");
+      const params = new URLSearchParams({
+        amount: tradeAmount.trim(),
+        symbol: balanceData?.symbol ?? "ETH",
+      });
+      router.push(`/dashboard?${params.toString()}`);
     }, 2000);
 
     return () => clearTimeout(timer);
-  }, [isRunning, router]);
+  }, [isRunning, router, tradeAmount, balanceData?.symbol]);
 
   const handleStartEngine = () => {
     if (!isConnected) return;
