@@ -13,8 +13,8 @@ import { useRouter, useSearchParams } from "next/navigation";
  const hasValidAmount = rawAmount !== "" && !Number.isNaN(parsedAmount);
 
  const formattedTradeAmount = hasValidAmount
- ? '${rawAmount} ${symbol}'
- : "0.00000000 ${symbol}";
+ ? `${rawAmount} ${symbol}`
+ : `0.00000000 ${symbol}`;
 
   return (
     <main className="min-h-screen bg-neutral-100 p-4 sm:p-8 text-neutral-900">
@@ -25,9 +25,6 @@ import { useRouter, useSearchParams } from "next/navigation";
             <h1 className="text-2xl sm:text-3xl font-bold text-amber-500">
               Dashboard Page
             </h1>
-            <p className="mt-1 text-sm font-medium text-emerald-600">
-              ● Engine Active (Target: 8%)
-            </p>
           </div>
 
           <button
@@ -116,7 +113,7 @@ import { useRouter, useSearchParams } from "next/navigation";
                 <span className="text-neutral-700">↗</span>
                 <span>Target Profit:</span>
               </span>
-              <span className="font-bold text-neutral-900">8% - 14%</span>
+              <span className="font-bold text-neutral-900">8%</span>
             </div>
 
             <div className="flex items-center justify-between gap-4">
