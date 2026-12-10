@@ -101,9 +101,7 @@ import { useRouter, useSearchParams } from "next/navigation";
               <span className="font-bold text-neutral-900 text-right">
                 {formattedTradeAmount}
               </span>
-            </div>
-
-           
+            </div>           
 
             <div className="flex items-center justify-between gap-4">
               <span className="flex items-center gap-2 text-neutral-700">
@@ -122,15 +120,8 @@ import { useRouter, useSearchParams } from "next/navigation";
                 {formattedTargetProfit}
               </span>
             </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <span className="flex items-center gap-2 text-neutral-700">
-                <span className="text-red-500">!</span>
-                <span>Risk Level:</span>
-              </span>
-              <span className="font-bold text-neutral-900">Low Risk</span>
-            </div>
           </div>
+          
 
           {/* Footer Status Row */}
           <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -138,7 +129,7 @@ import { useRouter, useSearchParams } from "next/navigation";
               Status: Running
             </span>
             <span className="text-xs font-medium text-neutral-700">
-              ⏱ Bot runtime: 23h left
+               Bot runtime: 23h left
             </span>
           </div>
         </div>
