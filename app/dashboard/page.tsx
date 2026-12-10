@@ -4,6 +4,7 @@ import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 const TWENTY_THREE_HOURS_MS = 23 * 60 * 60 * 1000;
+const TRADE_CYCLE_SECONDS = 90;
 
 function formatRuntime(ms: number): string {
   if (ms <= 0) {
@@ -21,6 +22,13 @@ function formatRuntime(ms: number): string {
 
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${hours}h ${pad(minutes)}m ${pad(seconds)}s left`;
+}
+
+function formatTradeCountdown(secondsLeft: number): string {
+  const clamped = Math.max(0, secondsLeft);
+  const minutes = Math.floor(clamped / 60);
+  const seconds = clamped % 60;
+  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
 
 function DashboardContent() {
@@ -70,6 +78,7 @@ function DashboardContent() {
     Math.max(0, endsAt - Date.now())
   );
   const [isEngineStopped, setIsEngineStopped] = useState<boolean>(false);
+  const [nextTradeSeconds, setNextTradeSeconds] = useState<number>(TRADE_CYCLE_SECONDS);
 
   const stopEngine = useCallback(() => {
     setIsEngineStopped(true);
@@ -100,6 +109,20 @@ function DashboardContent() {
     return () => clearInterval(interval);
   }, [endsAt, isEngineStopped]);
 
+const isActive = !isEngineStopped && remainingMs > 0;
+
+useEffect(() => {
+    if (!isActive) return;
+
+    const tradeInterval = setInterval(() => {
+      setNextTradeSeconds((prev) => 
+         (prev <= 1) ? TRADE_CYCLE_SECONDS : prev - 1
+      );
+    }, 1000);
+
+    return () => clearInterval(tradeInterval);
+  }, [isActive]);
+
   useEffect(() => {
     if (!isEngineStopped || remainingMs > 0) return;
     const exitTimer = setTimeout(() => {
@@ -107,8 +130,6 @@ function DashboardContent() {
     }, 1500);
     return () => clearTimeout(exitTimer);
   }, [isEngineStopped, remainingMs, router]);
-
-  const isActive = !isEngineStopped && remainingMs > 0;
 
   return (
     <main className="min-h-screen bg-neutral-100 p-4 sm:p-8 text-neutral-900">
@@ -176,7 +197,7 @@ function DashboardContent() {
           <div className="mt-6">
             <p className="text-xs font-medium text-neutral-600">Next trade in</p>
             <p className="mt-0.5 text-xl font-bold text-neutral-900">
-              {isActive ? "01:08" : "--:--"}
+              {isActive ? formatTradeCountdown(nextTradeSeconds) : "--:--"}
             </p>
           </div>
 
